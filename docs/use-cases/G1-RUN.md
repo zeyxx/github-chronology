@@ -34,6 +34,13 @@ Uses the authenticated account (not an arbitrary login), owned repository list, 
 
 Authenticated owned non-fork repositories only; unknown fork status is skipped with a warning. Collects current PR descriptors (including body/title for private analysis) across repositories with bounded owned-list pages, repository count and per-repo pages. Stores a private bundle (raw decoded pages with digests) and catalog projection; prints only counts, coverage and partial status, exit 2 when partial. No comments, reviews, checks, diffs, issues, forks or timelines. Digests cover canonical decoded JSON pages, not raw HTTP bytes; provider state is not atomic. This is the reusable adaptation of `docs/MANUAL-PR-INVENTORY-BASELINE.md`, not a complete-history claim.
 
+## Acquisition benchmark probe (Git/archive)
+
+    python3 tools/benchmark_sources.py git OWNER/REPO --rounds 3 --output "$HOME/.local/share/chronology-bench"
+    python3 tools/benchmark_sources.py archive /path/to/archive.tar.gz
+
+The Git probe alternates full and blobless `--mirror` clones inside a private output directory (checked 0700, owned by the current user, outside Git), reports duration, object bytes, commit/ref counts, promisor pack counts and graph/ref equality; temporary clones are removed. Clone measurements require authenticated `git` and make read-only network access. The archive probe hashes the tar and reports size/category heuristics by streaming members without extraction, member names or payloads. Results are JSON on stdout; failures return exit 2. This is a G0 measurement tool, not an architecture decision, archive downloader, complete coverage proof or source of automatic uploads. Synthetic tests run with the normal unit-test command.
+
 ## Fork divergence probe
 
     PYTHONPATH=src python -m chronology.cli fork OWNER/REPO --max-branches 20 --output "$HOME/.local/share/chronology-g1"
