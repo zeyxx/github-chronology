@@ -28,6 +28,12 @@ Inventories visible PRs and commits reachable from a captured default-branch tip
 
 Uses the authenticated account (not an arbitrary login), owned repository list, per-repo genealogy and bounded authored external issues/PR search. Distinguishes parent and network root, known nonfork and unknown. Search results must match expected type and account ID; unresolved repository names are references, not stable IDs. Records evidence and coverage; search is indexed and permission-dependent, not exhaustive. External reviews/comments/commits, branch divergence, identity linking and intellectual lineage remain out of scope. No private data in public CI or Git. Account mode requires authenticated gh access to user/repo/search endpoints; connector availability is different.
 
+## Bounded owned PR descriptor inventory
+
+    PYTHONPATH=src python -m chronology.cli pr-inventory --output "$HOME/.local/share/chronology-g1"
+
+Authenticated owned non-fork repositories only; unknown fork status is skipped with a warning. Collects current PR descriptors (including body/title for private analysis) across repositories with bounded owned-list pages, repository count and per-repo pages. Stores a private bundle (raw decoded pages with digests) and catalog projection; prints only counts, coverage and partial status, exit 2 when partial. No comments, reviews, checks, diffs, issues, forks or timelines. Digests cover canonical decoded JSON pages, not raw HTTP bytes; provider state is not atomic. This is the reusable adaptation of `docs/MANUAL-PR-INVENTORY-BASELINE.md`, not a complete-history claim.
+
 ## Fork divergence probe
 
     PYTHONPATH=src python -m chronology.cli fork OWNER/REPO --max-branches 20 --output "$HOME/.local/share/chronology-g1"

@@ -24,3 +24,7 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
 
 `--show` explicitly prints the private stored content. Verification checks the stored bytes against the digest and repository association. It does not authenticate GitHub or prove the claim true. G1 PR-specific projection remains separate from the cockpit presentation mapping.
+
+## Bounded owned PR descriptor inventory
+
+`chronology.cli pr-inventory` adapts the manual owned-repository PR baseline for reuse. It lists the authenticated account's owned repositories, keeps only repositories with `fork` explicitly `false`, and stores bounded current PR list pages plus a private descriptor catalog (titles, bodies, lifecycle metadata, coverage). Owned-list pages, repository count, per-repo pages and duplicate identities are bounded or flagged partial; exit 2 when coverage is partial. Digests cover canonical decoded JSON pages, not raw HTTP bytes. Repositories with unknown fork status are skipped with a warning. No comments, reviews, checks, diffs, issues, forks or timelines are collected; provider state is not an atomic snapshot. The catalog contains private bodies: keep it outside Git and never print or commit it. See `docs/use-cases/G1-RUN.md` and `docs/MANUAL-PR-INVENTORY-BASELINE.md`.

@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from .domain import canonical, digest, project, record
 from .ledger import build_ledger
 from .inventory import inventory, select_prs
+from .pr_inventory import collect_pr_inventory, project_pr_inventory
 from .relations import collect_account, project_relations
 from .forks import collect_fork
 from .contributions import collect_issue, classify_issue
@@ -150,6 +151,11 @@ def main():
     p = sub.add_parser("account")
     p.add_argument("--max-pages", type=int, default=10)
     p.add_argument("--output", required=True)
+    p = sub.add_parser("pr-inventory")
+    p.add_argument("--max-owned-pages", type=int, default=10)
+    p.add_argument("--max-repos", type=int, default=200)
+    p.add_argument("--max-pr-pages", type=int, default=20)
+    p.add_argument("--output", required=True)
     p = sub.add_parser("fork")
     p.add_argument("repo")
     p.add_argument("--max-branches", type=int, default=20)
@@ -195,6 +201,19 @@ def main():
             partial = any(r["status"] != "complete" for r in bundle["records"].values())
             print(json.dumps({"bundle_id": key, "counts": graph["counts"], "partial": partial}))
             return 2 if partial else 0
+        if args.mode == "pr-inventory":
+            bundle = collect_pr_inventory(
+                gh_read, max_owned_pages=args.max_owned_pages,
+                max_repos=args.max_repos, max_pr_pages=args.max_pr_pages,
+            )
+            catalog = project_pr_inventory(bundle)
+            key = digest(bundle)
+            put(root, key + ".pr-inventory.json", bundle)
+            put(root, key + ".pr-catalog.json", catalog)
+            print(json.dumps({"catalog_id": key, "counts": catalog["counts"],
+                              "partial": catalog["partial"],
+                              "coverage": {k: v["status"] for k, v in catalog["coverage"].items()}}))
+            return 2 if catalog["partial"] else 0
         if args.mode == "inventory":
             if not NAME.fullmatch(args.repo):
                 raise ValueError("Expected OWNER/REPO")
